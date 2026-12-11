@@ -4,6 +4,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { Server } = require('socket.io');
 const QUESTIONS = require('./questions.json');
+const TEAMS = require('./teams.json');
+const teamById = new Map(TEAMS.map(t => [t.id, t]));
 
 const PORT = process.env.PORT || 3000;
 const HOST_KEY = process.env.HOST_KEY || ''; // optional: require a key to host
@@ -17,7 +19,7 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/host', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'host.html')));
 app.get('/healthz', (_req, res) => res.send('ok'));
-app.get('/config', (_req, res) => res.json({ hostKeyRequired: !!HOST_KEY, seconds: QUESTION_SECONDS, total: QUESTIONS.length }));
+app.get('/config', (_req, res) => res.json({ hostKeyRequired: !!HOST_KEY, seconds: QUESTION_SECONDS, total: QUESTIONS.length, teams: TEAMS }));
 
 const games = new Map(); // pin -> game
 
@@ -32,8 +34,24 @@ const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 function leaderboard(game) {
   return [...game.players.values()]
     .sort((a, b) => b.score - a.score)
-    .map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, streak: p.streak }));
+    .map((p, i) => ({ name: p.name, score: p.score, rank: i + 1, streak: p.streak, team: teamById.get(p.team).name }));
 }
+
+// Team score = average score of every player on the team.
+function teamBoard(game) {
+  const agg = new Map();
+  for (const p of game.players.values()) {
+    const a = agg.get(p.team) || { total: 0, count: 0 };
+    a.total += p.score; a.count++;
+    agg.set(p.team, a);
+  }
+  return [...agg.entries()]
+    .map(([id, a]) => ({ id, name: teamById.get(id).name, lead: teamById.get(id).lead, players: a.count, score: Math.round(a.total / a.count) }))
+    .sort((a, b) => b.score - a.score || b.players - a.players)
+    .map((t, i) => ({ ...t, rank: i + 1 }));
+}
+
+const lobbyList = (g) => [...g.players.values()].map(p => ({ name: p.name, team: teamById.get(p.team).name }));
 
 function publicQuestion(game) {
   const q = QUESTIONS[game.qIndex];
@@ -74,7 +92,8 @@ function reveal(game) {
   }
   const board = leaderboard(game);
   const rankOf = new Map(board.map(b => [b.name, b]));
-  io.to(`host:${game.pin}`).emit('reveal', { correct: q.correct, counts, board: board.slice(0, 5), last: game.qIndex === QUESTIONS.length - 1 });
+  const teams = teamBoard(game);
+  io.to(`host:${game.pin}`).emit('reveal', { correct: q.correct, counts, board: board.slice(0, 3), teams: teams.slice(0, 3), last: game.qIndex === QUESTIONS.length - 1 });
   for (const p of game.players.values()) {
     if (!p.socketId) continue;
     const me = rankOf.get(p.name);
@@ -82,6 +101,7 @@ function reveal(game) {
       answered: !!p.answer, correct: !!p.answer && p.answer.choice === q.correct,
       gained: p.gained, score: p.score, rank: me.rank, streak: p.streak, of: board.length,
       correctText: q.options[q.correct],
+      team: teamById.get(p.team).name, teamRank: teams.find(t => t.id === p.team).rank, teamCount: teams.length,
     });
   }
 }
@@ -117,10 +137,10 @@ io.on('connection', (socket) => {
       g.state = 'final';
       const board = leaderboard(g);
       const detailed = [...g.players.values()].sort((a, b) => b.score - a.score).map((p, i) => ({
-        rank: i + 1, name: p.name, score: p.score,
+        rank: i + 1, name: p.name, team: teamById.get(p.team).name, score: p.score,
         correct: p.history.filter(h => h.correct).length, history: p.history,
       }));
-      io.to(`host:${g.pin}`).emit('final', { board, detailed, total: QUESTIONS.length });
+      io.to(`host:${g.pin}`).emit('final', { board, teams: teamBoard(g), detailed, total: QUESTIONS.length });
       for (const p of g.players.values()) {
         const me = board.find(b => b.name === p.name);
         if (p.socketId) io.to(p.socketId).emit('final', { score: p.score, rank: me.rank, of: board.length });
@@ -132,18 +152,19 @@ io.on('connection', (socket) => {
   });
 
   // ---- player ----
-  socket.on('player:join', ({ pin, name }, cb) => {
+  socket.on('player:join', ({ pin, name, team }, cb) => {
     const g = games.get(clean(pin, 6));
     name = clean(name, 16);
     if (!g) return cb({ error: 'Game not found. Check the PIN.' });
     if (!name) return cb({ error: 'Enter a nickname.' });
+    if (!teamById.has(team)) return cb({ error: 'Select your team.' });
     if (g.state !== 'lobby') return cb({ error: 'That game has already started.' });
     if ([...g.players.values()].some(p => p.name.toLowerCase() === name.toLowerCase())) return cb({ error: 'Nickname already taken.' });
     const token = crypto.randomBytes(12).toString('hex');
-    g.players.set(token, { name, score: 0, streak: 0, answer: null, gained: 0, history: [], socketId: socket.id });
+    g.players.set(token, { name, team, score: 0, streak: 0, answer: null, gained: 0, history: [], socketId: socket.id });
     socket.join(g.pin);
     socket.data = { role: 'player', pin: g.pin, token };
-    io.to(`host:${g.pin}`).emit('lobby', [...g.players.values()].map(p => p.name));
+    io.to(`host:${g.pin}`).emit('lobby', lobbyList(g));
     cb({ ok: true, token, pin: g.pin, name });
   });
 
@@ -187,7 +208,7 @@ io.on('connection', (socket) => {
         setTimeout(() => {
           if (!p.socketId && g.state === 'lobby' && g.players.get(d.token) === p) {
             g.players.delete(d.token);
-            io.to(`host:${g.pin}`).emit('lobby', [...g.players.values()].map(x => x.name));
+            io.to(`host:${g.pin}`).emit('lobby', lobbyList(g));
           }
         }, 15000);
       } else p.socketId = null;

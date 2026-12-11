@@ -12,8 +12,12 @@ setTimeout(() => {
   let pin, n = 0;
   host.emit('host:create', '', (r) => {
     pin = r.pin;
-    a.emit('player:join', { pin, name: 'Ace' }, (x) => x.error && fail(x.error));
-    b.emit('player:join', { pin, name: 'Bob' }, (x) => x.error && fail(x.error));
+    a.emit('player:join', { pin, name: 'Ace', team: 'techie-titans' }, (x) => x.error && fail(x.error));
+    b.emit('player:join', { pin, name: 'Bob', team: 'techie-titans' }, (x) => x.error && fail(x.error));
+    const c = io(URL);
+    c.emit('player:join', { pin, name: 'Cy', team: 'nope' }, (x) => !x.error && fail('bad team accepted'));
+    c.emit('player:join', { pin, name: 'Cy', team: 'tamtastic' }, (x) => x.error && fail(x.error));
+    c.on('question', (q) => c.emit('player:answer', Q[q.index].correct));
     setTimeout(() => host.emit('host:start'), 300);
   });
   // Ace always right, Bob always picks option 0
@@ -24,9 +28,13 @@ setTimeout(() => {
   host.on('reveal', (r) => { n++; if (hostSawQ !== n) fail('host did not receive question ' + n); if (r.correct !== Q[n - 1].correct) fail('wrong key q' + n); setTimeout(() => host.emit('host:next'), 50); });
   host.on('final', (r) => {
     console.log(r.board);
+    const t = r.teams;
+    // Ace+Bob on Titans average (27780+4920)/2 = 16350; Cy (perfect-ish) alone on TAMtastic should lead
+    if (t.length !== 2 || t[0].name !== 'TAMtastic' || t[1].players !== 2 || t[1].score !== Math.round((r.board.find(x => x.name === 'Ace').score + r.board.find(x => x.name === 'Bob').score) / 2)) fail('bad team ranking ' + JSON.stringify(t));
     const d = r.detailed;
-    if (!d || d[0].correct !== 20 || d[0].history.length !== 20 || d[1].correct >= 20) fail('bad detailed results');
-    if (n !== 20 || r.board[0].name !== 'Ace') fail('bad final');
+    const ace = d.find(x => x.name === 'Ace'), bob = d.find(x => x.name === 'Bob');
+    if (ace.correct !== 20 || ace.history.length !== 20 || bob.correct >= 20 || ace.team !== 'Techie Titans') fail('bad detailed results');
+    if (n !== 20) fail('bad final');
     console.log('PASS'); srv.kill(); process.exit(0);
   });
 }, 800);

@@ -8,6 +8,10 @@ h2{margin:0}
 .logo{font-weight:800;letter-spacing:1px}
 .card{background:#fff;color:#222;border-radius:10px;padding:24px;width:min(420px,92vw);display:flex;flex-direction:column;gap:12px}
 input{font-size:1.2rem;padding:12px;border:2px solid #ccc;border-radius:6px;text-align:center;width:100%}
+select{font-size:1.1rem;padding:12px;border:2px solid #ccc;border-radius:6px;width:100%;background:#fff;color:#222}
+.cols{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;width:min(1100px,100%)}
+.cols .board{flex:1;min-width:280px}
+.tag{font-size:.8rem;opacity:.75;font-weight:600;margin-left:6px}
 button{font-size:1.1rem;font-weight:700;padding:12px 24px;border:0;border-radius:6px;background:#333;color:#fff;cursor:pointer}
 button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:default}
 .err{color:#e21b3c;min-height:1.2em;font-size:.95rem}

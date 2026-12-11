@@ -1,0 +1,9 @@
+[
+  { "id": "valiant-knights", "name": "Valiant Knights", "lead": "Team Kurt" },
+  { "id": "techie-titans", "name": "Techie Titans", "lead": "Team Jess" },
+  { "id": "tamscendence", "name": "TAMscendence", "lead": "Team Vitto" },
+  { "id": "tenacious-tamaraws", "name": "Tenacious Tamaraws", "lead": "Team Jeff" },
+  { "id": "tamtastic", "name": "TAMtastic", "lead": "Team Ciara" },
+  { "id": "task-masters", "name": "Task Masters", "lead": "Team Kidd" },
+  { "id": "manny-magnets", "name": "Manny Magnets", "lead": "Team Manny" }
+]

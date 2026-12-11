@@ -24,9 +24,17 @@ function renderQuestion(q, remaining, answered) {
   show(answered ? 'sent' : 'q');
 }
 
+fetch('/config').then(r => r.json()).then(c => {
+  c.teams.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = `${t.name} – ${t.lead}`;
+    $('team').appendChild(o);
+  });
+});
+
 $('joinBtn').onclick = () => {
   $('err').textContent = '';
-  socket.emit('player:join', { pin: $('pin').value, name: $('name').value }, (r) => {
+  socket.emit('player:join', { pin: $('pin').value, name: $('name').value, team: $('team').value }, (r) => {
     if (r.error) return ($('err').textContent = r.error);
     session = { pin: r.pin, token: r.token };
     sessionStorage.setItem('kh', JSON.stringify(session));
@@ -55,7 +63,7 @@ socket.on('result', (r) => {
   s.className = 'screen active ' + (!r.answered ? 'neutral' : r.correct ? 'good' : 'bad');
   $('resTitle').textContent = !r.answered ? "Time's up!" : r.correct ? 'Correct!' : 'Incorrect';
   $('resSub').textContent = r.correct ? `+${r.gained} points${r.streak >= 3 ? ` · 🔥 ${r.streak} streak` : ''}` : `Answer: ${r.correctText}`;
-  $('resRank').textContent = `You're #${r.rank} of ${r.of} with ${r.score} points`;
+  $('resRank').textContent = `You're #${r.rank} of ${r.of} with ${r.score} points · ${r.team} is #${r.teamRank} of ${r.teamCount} teams`;
   document.querySelectorAll('.screen').forEach(x => { if (x !== s) x.classList.remove('active'); });
 });
 
