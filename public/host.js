@@ -59,9 +59,9 @@ socket.on('reveal', (r) => {
     el.querySelector('.count').textContent = r.counts[i];
   });
   $('board').innerHTML = '<div class="cols"><div class="board"><h2>Top 3 Players</h2>' + r.board.map(b =>
-    `<div class="row"><span>${b.rank}. ${esc(b.name)}${b.streak >= 3 ? ' 🔥' : ''}<span class="tag">${esc(b.team)}</span></span><span>${b.score}</span></div>`).join('') +
+    `<div class="row r${b.rank}"><span>${b.rank}. ${esc(b.name)}${b.streak >= 3 ? ' 🔥' : ''}<span class="tag">${esc(b.team)}</span></span><span>${b.score}</span></div>`).join('') +
     '</div><div class="board"><h2>Top 3 Teams <span class="tag">(average score)</span></h2>' + r.teams.map(t =>
-    `<div class="row"><span>${t.rank}. ${esc(t.name)}<span class="tag">${t.players} player${t.players === 1 ? '' : 's'}</span></span><span>${t.score}</span></div>`).join('') + '</div></div>';
+    `<div class="row r${t.rank}"><span>${t.rank}. ${esc(t.name)}<span class="tag">${t.players} player${t.players === 1 ? '' : 's'}</span></span><span>${t.score}</span></div>`).join('') + '</div></div>';
   $('skip').style.display = 'none';
   $('next').textContent = r.last ? 'Final results' : 'Next question';
   $('next').style.display = '';
@@ -70,9 +70,9 @@ socket.on('reveal', (r) => {
 socket.on('final', (r) => {
   const top = r.board.slice(0, 3);
   const order = [1, 0, 2].filter(i => top[i]);
-  $('podium').innerHTML = order.map(i => `<div class="p${i + 1}"><span>${i + 1}</span><span>${esc(top[i].name)}</span><span>${top[i].score}</span></div>`).join('');
+  $('podium').innerHTML = order.map(i => `<div class="p${i + 1}"><span class="rk">${i + 1}</span><div class="box"><span>${esc(top[i].name)}</span><span>${top[i].score}</span></div></div>`).join('');
   const tt = r.teams.slice(0, 3);
-  $('tpodium').innerHTML = [1, 0, 2].filter(i => tt[i]).map(i => `<div class="p${i + 1}"><span>${i + 1}</span><span>${esc(tt[i].name)}</span><span>${tt[i].score} avg</span></div>`).join('');
+  $('tpodium').innerHTML = [1, 0, 2].filter(i => tt[i]).map(i => `<div class="p${i + 1}"><span class="rk">${i + 1}</span><div class="box"><span>${esc(tt[i].name)}</span><span>${tt[i].score} avg</span></div></div>`).join('');
   $('fboard').innerHTML = r.board.slice(3, 10).map(b =>
     `<div class="row"><span>${b.rank}. ${esc(b.name)}</span><span>${b.score}</span></div>`).join('');
   results = r;
