@@ -1,7 +1,7 @@
 const socket = io();
 const $ = (id) => document.getElementById(id);
 const SHAPES = ['▲', '◆', '●', '■'];
-let tick = null, total = 0;
+let tick = null, total = 0, gamePin = '';
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,6 +14,7 @@ fetch('/config').then(r => r.json()).then(c => {
 $('create').onclick = () => {
   socket.emit('host:create', $('key').value, (r) => {
     if (r.error) return ($('err').textContent = r.error);
+    gamePin = r.pin;
     $('pinBig').textContent = r.pin;
     $('joinUrl').textContent = location.host;
     show('lobby');
@@ -103,7 +104,7 @@ $('download').onclick = () => {
   const csv = '﻿' + [head, ...rows, ...teamRows].map(r => r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `kaboing-results-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `kaboing-results-${new Date().toISOString().slice(0, 10)}-${gamePin}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
 };
 socket.on('disconnect', () => show('gone'));
