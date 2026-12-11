@@ -33,8 +33,9 @@ setTimeout(() => {
     if (t.length !== 2 || t[0].name !== 'TAMtastic' || t[1].players !== 2 || t[1].score !== Math.round((r.board.find(x => x.name === 'Ace').score + r.board.find(x => x.name === 'Bob').score) / 2)) fail('bad team ranking ' + JSON.stringify(t));
     const d = r.detailed;
     const ace = d.find(x => x.name === 'Ace'), bob = d.find(x => x.name === 'Bob');
-    if (ace.correct !== 20 || ace.history.length !== 20 || bob.correct >= 20 || ace.team !== 'Techie Titans') fail('bad detailed results');
-    if (n !== 20) fail('bad final');
+    if (ace.correct !== r.total || ace.history.length !== r.total || bob.correct >= 20 || ace.team !== 'Techie Titans') fail('bad detailed results');
+    const expected = Number(process.env.QUESTION_LIMIT) || 20;
+    if (n !== expected || r.total !== expected) fail(`bad final: played ${n}, expected ${expected}`);
     console.log('PASS'); srv.kill(); process.exit(0);
   });
 }, 800);

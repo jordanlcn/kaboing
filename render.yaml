@@ -9,5 +9,7 @@ services:
     envVars:
       - key: HOST_KEY
         sync: false   # set a secret in the Render dashboard so only you can host
+      - key: QUESTION_LIMIT
+        value: "4"    # TESTING: only the first 4 questions. Change to "0" (all 20) for the real session.
       - key: QUESTION_SECONDS
         value: "30"

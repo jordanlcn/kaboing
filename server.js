@@ -3,7 +3,10 @@ const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
 const { Server } = require('socket.io');
-const QUESTIONS = require('./questions.json');
+const ALL_QUESTIONS = require('./questions.json');
+// QUESTION_LIMIT=4 plays only the first 4 questions (for testing). Unset or 0 = all.
+const LIMIT = Number(process.env.QUESTION_LIMIT) || ALL_QUESTIONS.length;
+const QUESTIONS = ALL_QUESTIONS.slice(0, Math.min(LIMIT, ALL_QUESTIONS.length));
 const TEAMS = require('./teams.json');
 const teamById = new Map(TEAMS.map(t => [t.id, t]));
 
