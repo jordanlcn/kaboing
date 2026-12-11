@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaboing – Host</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<section id="auth" class="screen active">
+  <h1 class="logo">Kaboing!</h1><h2>Five9 Product Knowledge Challenge</h2>
+  <div class="card">
+    <input id="key" type="password" placeholder="Host key" style="display:none">
+    <button id="create">Create game</button>
+    <div class="err" id="err"></div>
+  </div>
+</section>
+<section id="lobby" class="screen">
+  <h2>Join at <span id="joinUrl"></span> with PIN</h2>
+  <div class="pin" id="pinBig"></div>
+  <div class="meta"><span id="pcount">0</span> players</div>
+  <div class="names" id="names"></div>
+  <button id="start" disabled>Start game</button>
+</section>
+<section id="question" class="screen" style="justify-content:flex-start">
+  <div class="meta" id="qmeta"></div>
+  <div style="display:flex;gap:20px;align-items:center;width:min(1100px,100%);justify-content:space-between">
+    <div class="timer" id="timer">30</div>
+    <div class="qbox" id="qtext"></div>
+    <div><div class="big" id="ans">0</div><div class="meta">answers</div><button id="skip" style="margin-top:8px">Skip</button></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <button id="next" style="display:none">Next</button>
+  <div class="board" id="board"></div>
+</section>
+<section id="final" class="screen">
+  <h1>🏆 Final Results</h1>
+  <div class="podium" id="podium"></div>
+  <div class="board" id="fboard"></div>
+</section>
+<section id="gone" class="screen"><h1>Disconnected</h1><button onclick="location.reload()">New game</button></section>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/host.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: kaboing
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_KEY
+        sync: false   # set a secret in the Render dashboard so only you can host
+      - key: QUESTION_SECONDS
+        value: "30"

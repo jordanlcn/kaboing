@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaboing – Join</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<section id="join" class="screen active">
+  <h1 class="logo">Kaboing!</h1>
+  <div class="card">
+    <input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" autocomplete="off">
+    <input id="name" maxlength="16" placeholder="Nickname" autocomplete="off">
+    <button id="joinBtn">Enter</button>
+    <div class="err" id="err"></div>
+  </div>
+</section>
+<section id="wait" class="screen"><h1 id="hello"></h1><h2>You're in! Waiting for the host to start…</h2></section>
+<section id="q" class="screen" style="justify-content:flex-start">
+  <div class="meta" id="qmeta"></div>
+  <div class="timer" id="timer">30</div>
+  <div class="qbox" id="qtext" style="font-size:1.1rem"></div>
+  <div class="opts" id="opts"></div>
+</section>
+<section id="sent" class="screen"><h1>Answer locked in</h1><h2>Waiting for everyone else…</h2></section>
+<section id="res" class="screen">
+  <div class="big" id="resTitle"></div><div id="resSub" class="big" style="font-size:1.3rem"></div><div id="resRank"></div>
+</section>
+<section id="fin" class="screen"><h1>Game over!</h1><div class="big" id="finRank"></div><h2 id="finScore"></h2></section>
+<section id="gone" class="screen"><h1>Game ended</h1><h2>The host left the game.</h2><button onclick="location.reload()">Join another</button></section>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/play.js"></script>
+</body></html>

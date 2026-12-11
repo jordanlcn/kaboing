@@ -1,0 +1,68 @@
+const socket = io();
+const $ = (id) => document.getElementById(id);
+const SHAPES = ['▲', '◆', '●', '■'];
+let tick = null, total = 0;
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+fetch('/config').then(r => r.json()).then(c => { if (c.hostKeyRequired) $('key').style.display = ''; });
+
+$('create').onclick = () => {
+  socket.emit('host:create', $('key').value, (r) => {
+    if (r.error) return ($('err').textContent = r.error);
+    $('pinBig').textContent = r.pin;
+    $('joinUrl').textContent = location.host;
+    show('lobby');
+  });
+};
+socket.on('lobby', (names) => {
+  $('pcount').textContent = names.length;
+  $('names').innerHTML = names.map(n => `<span>${esc(n)}</span>`).join('');
+  $('start').disabled = names.length === 0;
+});
+$('start').onclick = () => socket.emit('host:start');
+$('skip').onclick = () => socket.emit('host:skip');
+$('next').onclick = () => socket.emit('host:next');
+
+socket.on('question', (q) => {
+  total = 0;
+  $('qmeta').textContent = `${q.product} · ${q.topic} — Question ${q.index + 1} of ${q.total}`;
+  $('qtext').textContent = q.question;
+  $('ans').textContent = '0';
+  $('opts').innerHTML = q.options.map((t, i) =>
+    `<div class="opt c${i}"><span class="shape">${SHAPES[i]}</span><span>${esc(t)}</span><span class="count"></span></div>`).join('');
+  $('board').innerHTML = '';
+  $('next').style.display = 'none';
+  $('skip').style.display = '';
+  clearInterval(tick);
+  const end = Date.now() + q.seconds * 1000;
+  const upd = () => { $('timer').textContent = Math.max(0, Math.ceil((end - Date.now()) / 1000)); };
+  upd(); tick = setInterval(upd, 250);
+  show('question');
+});
+socket.on('answered', (a) => { $('ans').textContent = `${a.answered}/${a.total}`; });
+
+socket.on('reveal', (r) => {
+  clearInterval(tick);
+  document.querySelectorAll('#opts .opt').forEach((el, i) => {
+    el.classList.toggle('dim', i !== r.correct);
+    el.classList.toggle('right', i === r.correct);
+    el.querySelector('.count').textContent = r.counts[i];
+  });
+  $('board').innerHTML = '<h2>Leaderboard</h2>' + r.board.map(b =>
+    `<div class="row"><span>${b.rank}. ${esc(b.name)}${b.streak >= 3 ? ' 🔥' : ''}</span><span>${b.score}</span></div>`).join('');
+  $('skip').style.display = 'none';
+  $('next').textContent = r.last ? 'Final results' : 'Next question';
+  $('next').style.display = '';
+});
+
+socket.on('final', (r) => {
+  const top = r.board.slice(0, 3);
+  const order = [1, 0, 2].filter(i => top[i]);
+  $('podium').innerHTML = order.map(i => `<div class="p${i + 1}"><span>${i + 1}</span><span>${esc(top[i].name)}</span><span>${top[i].score}</span></div>`).join('');
+  $('fboard').innerHTML = r.board.slice(3, 10).map(b =>
+    `<div class="row"><span>${b.rank}. ${esc(b.name)}</span><span>${b.score}</span></div>`).join('');
+  show('final');
+});
+socket.on('disconnect', () => show('gone'));

@@ -1,0 +1,262 @@
+[
+  {
+    "id": 1,
+    "product": "OUTBOUND",
+    "topic": "Predictive Dialing",
+    "question": "A campaign experiences an increase in abandoned calls while agent availability remains relatively stable. Which area should be investigated first?",
+    "options": [
+      "The campaign's record ordering and list expiration settings",
+      "The maximum number of attempts configured for each contact",
+      "The predictive dialing pace, abandonment configuration, and available agent capacity",
+      "The campaign's disposition mapping and contact creation date"
+    ],
+    "correct": 2
+  },
+  {
+    "id": 2,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Screen Recording",
+    "question": "A supervisor reviews an agent's screen recording and notices that some desktop activity is missing even though the call audio is available. What should be investigated?",
+    "options": [
+      "The screen recording configuration, endpoint requirements, and recording availability",
+      "The agent's campaign assignment and disposition configuration",
+      "The call's queue priority and skill assignment",
+      "The agent's quality evaluation scorecard"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 3,
+    "product": "OUTBOUND",
+    "topic": "Campaign Filters",
+    "question": "An outbound campaign uses a rolling 24-hour filter and sorts records by creation date in descending order. What is the expected behavior?",
+    "options": [
+      "Older records are prioritized because they have been waiting longer",
+      "All records are dialed regardless of their eligibility",
+      "Records are prioritized based on their previous call duration",
+      "Newer eligible records are prioritized, subject to the campaign's other dialing rules"
+    ],
+    "correct": 3
+  },
+  {
+    "id": 4,
+    "product": "AGENT ASSIST",
+    "topic": "Real-Time Transcription",
+    "question": "During a live interaction, an agent notices that the transcription does not accurately reflect the customer's spoken words. Which factor should be investigated?",
+    "options": [
+      "Agent skill assignment and outbound campaign configuration",
+      "Audio quality, language configuration, and speech recognition settings",
+      "Agent schedule adherence and quality scorecard configuration",
+      "Customer record ordering and call disposition mapping"
+    ],
+    "correct": 1
+  },
+  {
+    "id": 5,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Live Monitoring",
+    "question": "A supervisor wants to observe an active agent interaction without joining the conversation as a participant. Which capability is most appropriate?",
+    "options": [
+      "Historical interaction playback",
+      "Post-interaction quality evaluation",
+      "Screen recording retrieval",
+      "Live monitoring or silent observation"
+    ],
+    "correct": 3
+  },
+  {
+    "id": 6,
+    "product": "OUTBOUND",
+    "topic": "Redial Configuration",
+    "question": "An outbound campaign is configured with a maximum of seven attempts. A contact receives an Operator Intercept disposition with a redial interval of ten hours. What determines when the contact becomes eligible for another attempt?",
+    "options": [
+      "The agent's next login time",
+      "The time when the campaign was originally created",
+      "The redial configuration, campaign eligibility rules, and permitted dialing schedule",
+      "The contact's position in the original import file"
+    ],
+    "correct": 2
+  },
+  {
+    "id": 7,
+    "product": "AGENT ASSIST",
+    "topic": "Knowledge Suggestions",
+    "question": "An agent receives irrelevant knowledge suggestions even though the customer is discussing a supported topic. What should be investigated?",
+    "options": [
+      "Knowledge content relevance, trigger conditions, and topic or phrase configuration",
+      "The agent's outbound dialing ratio and campaign priority",
+      "The agent's screen recording retention period",
+      "The customer's contact list ordering"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 8,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Call and Screen Recording",
+    "question": "Why is synchronizing call audio with screen recording important when reviewing an agent interaction?",
+    "options": [
+      "It allows supervisors to compare agent availability against campaign performance",
+      "It provides context between what was said and what the agent was doing on screen at that point in the interaction",
+      "It automatically generates a complete quality evaluation",
+      "It allows supervisors to modify the original call recording"
+    ],
+    "correct": 1
+  },
+  {
+    "id": 9,
+    "product": "OUTBOUND",
+    "topic": "DNC Management",
+    "question": "A contact has been marked with a Do Not Call disposition. The same phone number appears in another outbound campaign. What should be considered?",
+    "options": [
+      "The contact can always be dialed because the new campaign has a different ID",
+      "The contact becomes eligible again after the original campaign expires",
+      "DNC suppression and applicable rules must be evaluated across the relevant campaigns and dialing processes",
+      "The contact can be dialed if an agent manually selects the record"
+    ],
+    "correct": 2
+  },
+  {
+    "id": 10,
+    "product": "AGENT ASSIST",
+    "topic": "Real-Time Guidance",
+    "question": "An organization wants agents to receive contextual suggestions during conversations rather than searching through knowledge articles manually. What capability best supports this requirement?",
+    "options": [
+      "Historical interaction analytics",
+      "Post-call quality evaluation",
+      "Outbound campaign prioritization",
+      "Real-time Agent Assist recommendations"
+    ],
+    "correct": 3
+  },
+  {
+    "id": 11,
+    "product": "OUTBOUND",
+    "topic": "List Penetration",
+    "question": "A campaign's List Penetration report shows a significant number of contacts under Unreachable. What does this generally indicate?",
+    "options": [
+      "Contacts have not been successfully reached and are classified according to the report's unreachable criteria",
+      "Contacts have successfully completed all required campaign objectives",
+      "Contacts are currently assigned to available agents",
+      "Contacts have been permanently removed from the database"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 12,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Supervisor Coaching",
+    "question": "A supervisor identifies an agent struggling with a live customer interaction. The supervisor wants to provide guidance without exposing the coaching conversation to the customer. What should be used, assuming the deployment supports it?",
+    "options": [
+      "Call transfer",
+      "Historical call playback",
+      "Supervisor coaching or whisper functionality",
+      "Post-call quality evaluation"
+    ],
+    "correct": 2
+  },
+  {
+    "id": 13,
+    "product": "OUTBOUND",
+    "topic": "Dialing Schedule",
+    "question": "A campaign's dialing schedule is configured for 8:00 AM to 9:00 PM in the applicable state time zone. However, the reporting dashboard displays calls beginning at 6:00 AM. What is the most likely explanation?",
+    "options": [
+      "The campaign ignored the dialing schedule",
+      "Reporting timestamps are displayed in a different time zone, such as PST, from the campaign's local dialing time",
+      "The campaign automatically overrides state calling restrictions",
+      "The dialing schedule only applies to manually initiated calls"
+    ],
+    "correct": 1
+  },
+  {
+    "id": 14,
+    "product": "AGENT ASSIST",
+    "topic": "Contextual Assistance",
+    "question": "An organization wants Agent Assist to display relevant information based on the actual conversation instead of displaying the same content for every interaction. Which approach is most appropriate?",
+    "options": [
+      "Assign every agent to the same outbound campaign",
+      "Increase the maximum number of call recording sessions",
+      "Configure a universal agent disposition for all calls",
+      "Configure relevant knowledge content and conversation-based triggers or matching logic"
+    ],
+    "correct": 3
+  },
+  {
+    "id": 15,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Quality Monitoring",
+    "question": "A supervisor wants to identify recurring agent performance issues across multiple interactions instead of manually reviewing every recording. Which approach is most appropriate?",
+    "options": [
+      "Use interaction analytics and quality evaluation capabilities to identify trends and patterns",
+      "Increase the agent's outbound dialing ratio",
+      "Review only the agent's login and logout history",
+      "Configure additional campaign filters"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 16,
+    "product": "OUTBOUND",
+    "topic": "Record Eligibility",
+    "question": "A contact is present in an outbound campaign list but is not being dialed. Agents are available and the campaign is active. Which combination of settings should be checked?",
+    "options": [
+      "Agent screen recording, call audio retention, and quality evaluation",
+      "Campaign filters, record status, dispositions, attempt limits, and dialing schedule",
+      "Agent skill proficiency, coaching history, and call transcription",
+      "Contact name formatting, agent password, and campaign description"
+    ],
+    "correct": 1
+  },
+  {
+    "id": 17,
+    "product": "AGENT ASSIST",
+    "topic": "Suggested Responses",
+    "question": "An agent receives a suggested response from Agent Assist but the suggestion does not accurately address the customer's question. What is the most appropriate next step?",
+    "options": [
+      "Force the agent to use the suggested response",
+      "Disable all call recordings",
+      "Review the knowledge source, matching logic, and configuration responsible for generating the suggestion",
+      "Increase the outbound campaign dialing ratio"
+    ],
+    "correct": 2
+  },
+  {
+    "id": 18,
+    "product": "VIRTUAL OBSERVER",
+    "topic": "Recording Availability",
+    "question": "A supervisor cannot find a particular agent's screen recording even though the corresponding call recording exists. Which investigation is most relevant?",
+    "options": [
+      "Check whether the agent was assigned to a predictive campaign",
+      "Check the contact's DNC status",
+      "Increase the agent's quality evaluation threshold",
+      "Check whether screen recording was enabled and supported for the agent's session, and verify recording availability and retention"
+    ],
+    "correct": 3
+  },
+  {
+    "id": 19,
+    "product": "OUTBOUND",
+    "topic": "ASAP and LIFO",
+    "question": "An outbound campaign uses an ASAP flag and LIFO record ordering. What is the important consideration when analyzing which records are dialed first?",
+    "options": [
+      "Record prioritization and ordering behavior must be evaluated together with the campaign's other eligibility and queue settings",
+      "ASAP and LIFO always guarantee that the oldest contact is dialed first",
+      "LIFO automatically overrides DNC suppression",
+      "ASAP guarantees that all records bypass the dialing schedule"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 20,
+    "product": "AGENT ASSIST + VIRTUAL OBSERVER",
+    "topic": "Combined Capabilities",
+    "question": "A contact center wants to support agents during live customer interactions while also allowing supervisors to review agent performance and interaction quality. Which combination best addresses these requirements?",
+    "options": [
+      "Predictive Dialing and Campaign Management",
+      "Agent Assist and Virtual Observer",
+      "Workforce Scheduling and List Penetration",
+      "IVR Configuration and Outbound Disposition Management"
+    ],
+    "correct": 1
+  }
+]
