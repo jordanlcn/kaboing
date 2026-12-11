@@ -18,13 +18,13 @@ setTimeout(() => {
     c.emit('player:join', { pin, name: 'Cy', team: 'nope' }, (x) => !x.error && fail('bad team accepted'));
     c.emit('player:join', { pin, name: 'Cy', team: 'tamtastic' }, (x) => x.error && fail(x.error));
     c.on('question', (q) => c.emit('player:answer', Q[q.index].correct));
-    setTimeout(() => host.emit('host:start'), 300);
+    setTimeout(() => host.emit('host:start', { seconds: 7 }), 300);
   });
   // Ace always right, Bob always picks option 0
   a.on('question', (q) => setTimeout(() => a.emit('player:answer', Q[q.index].correct), 100));
   b.on('question', (q) => setTimeout(() => b.emit('player:answer', 0), 150));
   let hostSawQ = 0;
-  host.on('question', () => hostSawQ++);
+  host.on('question', (q) => { hostSawQ++; if (q.seconds !== 7) fail('host-chosen seconds not applied: ' + q.seconds); });
   host.on('reveal', (r) => { n++; if (hostSawQ !== n) fail('host did not receive question ' + n); if (r.correct !== Q[n - 1].correct) fail('wrong key q' + n); setTimeout(() => host.emit('host:next'), 50); });
   host.on('final', (r) => {
     console.log(r.board);

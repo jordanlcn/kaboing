@@ -12,7 +12,8 @@ const teamById = new Map(TEAMS.map(t => [t.id, t]));
 
 const PORT = process.env.PORT || 3000;
 const HOST_KEY = process.env.HOST_KEY || ''; // optional: require a key to host
-const QUESTION_SECONDS = Number(process.env.QUESTION_SECONDS || 30);
+const DEFAULT_SECONDS = Number(process.env.QUESTION_SECONDS || 30); // host can change per game
+const MIN_SECONDS = 5, MAX_SECONDS = 120;
 const MAX_POINTS = 1000;
 
 const app = express();
@@ -22,7 +23,7 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/host', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'host.html')));
 app.get('/healthz', (_req, res) => res.send('ok'));
-app.get('/config', (_req, res) => res.json({ hostKeyRequired: !!HOST_KEY, seconds: QUESTION_SECONDS, total: QUESTIONS.length, teams: TEAMS }));
+app.get('/config', (_req, res) => res.json({ hostKeyRequired: !!HOST_KEY, seconds: DEFAULT_SECONDS, minSeconds: MIN_SECONDS, maxSeconds: MAX_SECONDS, total: QUESTIONS.length, teams: TEAMS }));
 
 const games = new Map(); // pin -> game
 
@@ -60,7 +61,7 @@ function publicQuestion(game) {
   const q = QUESTIONS[game.qIndex];
   return {
     index: game.qIndex, total: QUESTIONS.length, product: q.product, topic: q.topic,
-    question: q.question, options: q.options, seconds: QUESTION_SECONDS,
+    question: q.question, options: q.options, seconds: game.seconds,
   };
 }
 
@@ -69,7 +70,7 @@ function startQuestion(game) {
   game.startedAt = Date.now();
   for (const p of game.players.values()) p.answer = null;
   io.to(game.pin).to(`host:${game.pin}`).emit('question', publicQuestion(game));
-  game.timer = setTimeout(() => reveal(game), QUESTION_SECONDS * 1000 + 500);
+  game.timer = setTimeout(() => reveal(game), game.seconds * 1000 + 500);
 }
 
 function reveal(game) {
@@ -83,7 +84,7 @@ function reveal(game) {
     if (p.answer) {
       counts[p.answer.choice]++;
       if (p.answer.choice === q.correct) {
-        const frac = Math.min(1, p.answer.ms / (QUESTION_SECONDS * 1000));
+        const frac = Math.min(1, p.answer.ms / (game.seconds * 1000));
         gained = Math.round(MAX_POINTS * (1 - frac / 2));
         p.streak++;
         if (p.streak >= 3) gained += 100 * Math.min(p.streak - 2, 5); // streak bonus
@@ -114,16 +115,18 @@ io.on('connection', (socket) => {
   socket.on('host:create', (key, cb) => {
     if (HOST_KEY && key !== HOST_KEY) return cb({ error: 'Invalid host key' });
     const pin = newPin();
-    const game = { pin, hostId: socket.id, players: new Map(), state: 'lobby', qIndex: -1, createdAt: Date.now() };
+    const game = { pin, hostId: socket.id, players: new Map(), state: 'lobby', qIndex: -1, seconds: DEFAULT_SECONDS, createdAt: Date.now() };
     games.set(pin, game);
     socket.join(`host:${pin}`);
     socket.data = { role: 'host', pin };
     cb({ pin });
   });
 
-  socket.on('host:start', () => {
+  socket.on('host:start', (opts) => {
     const g = games.get(socket.data?.pin);
     if (!g || g.hostId !== socket.id || g.state !== 'lobby' || g.players.size === 0) return;
+    const s = Math.round(Number(opts?.seconds));
+    if (s >= MIN_SECONDS && s <= MAX_SECONDS) g.seconds = s;
     g.qIndex = 0;
     startQuestion(g);
   });
@@ -180,7 +183,7 @@ io.on('connection', (socket) => {
     socket.data = { role: 'player', pin: g.pin, token };
     cb({ ok: true, name: p.name, state: g.state, score: p.score,
       question: g.state === 'question' ? publicQuestion(g) : null, answered: !!p.answer,
-      remaining: g.state === 'question' ? Math.max(0, QUESTION_SECONDS - (Date.now() - g.startedAt) / 1000) : 0 });
+      remaining: g.state === 'question' ? Math.max(0, g.seconds - (Date.now() - g.startedAt) / 1000) : 0 });
   });
 
   socket.on('player:answer', (choice) => {

@@ -6,7 +6,10 @@ let tick = null, total = 0;
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-fetch('/config').then(r => r.json()).then(c => { if (c.hostKeyRequired) $('key').style.display = ''; });
+fetch('/config').then(r => r.json()).then(c => {
+  if (c.hostKeyRequired) $('key').style.display = '';
+  $('secs').value = c.seconds; $('secs').min = c.minSeconds; $('secs').max = c.maxSeconds;
+});
 
 $('create').onclick = () => {
   socket.emit('host:create', $('key').value, (r) => {
@@ -21,7 +24,12 @@ socket.on('lobby', (names) => {
   $('names').innerHTML = names.map(n => `<span>${esc(n.name)}<span class="tag">${esc(n.team)}</span></span>`).join('');
   $('start').disabled = names.length === 0;
 });
-$('start').onclick = () => socket.emit('host:start');
+$('start').onclick = () => {
+  const min = Number($('secs').min), max = Number($('secs').max);
+  const s = Math.min(max, Math.max(min, Math.round(Number($('secs').value)) || 30));
+  $('secs').value = s;
+  socket.emit('host:start', { seconds: s });
+};
 $('skip').onclick = () => socket.emit('host:skip');
 $('next').onclick = () => socket.emit('host:next');
 
