@@ -90,17 +90,17 @@ const cell = (v) => {
 $('download').onclick = () => {
   if (!results) return;
   const n = results.total;
-  const head = ['Rank', 'Nickname', 'Team', 'Total Score', 'Correct', 'Incorrect or Unanswered', 'Accuracy %']
+  const head = ['Game PIN', 'Rank', 'Nickname', 'Team', 'Total Score', 'Correct', 'Incorrect or Unanswered', 'Accuracy %']
     .concat(Array.from({ length: n }, (_, i) => `Q${i + 1}`));
   const rows = results.detailed.map(p => [
-    p.rank, p.name, p.team, p.score, p.correct, n - p.correct, Math.round(100 * p.correct / n),
+    gamePin, p.rank, p.name, p.team, p.score, p.correct, n - p.correct, Math.round(100 * p.correct / n),
     ...Array.from({ length: n }, (_, i) => {
       const h = p.history[i];
       return !h || !h.answered ? 'No answer' : h.correct ? `Correct (+${h.gained})` : `Incorrect (${'ABCD'[h.choice]})`;
     }),
   ]);
-  const teamRows = [[], ['Team Rankings (average player score)'], ['Rank', 'Team', 'Players', 'Average Score'],
-    ...results.teams.map(t => [t.rank, t.name, t.players, t.score])];
+  const teamRows = [[], [gamePin, 'Team Rankings (average player score)'], ['Game PIN', 'Rank', 'Team', 'Players', 'Average Score'],
+    ...results.teams.map(t => [gamePin, t.rank, t.name, t.players, t.score])];
   const csv = '﻿' + [head, ...rows, ...teamRows].map(r => r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
