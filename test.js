@@ -19,7 +19,9 @@ setTimeout(() => {
   // Ace always right, Bob always picks option 0
   a.on('question', (q) => setTimeout(() => a.emit('player:answer', Q[q.index].correct), 100));
   b.on('question', (q) => setTimeout(() => b.emit('player:answer', 0), 150));
-  host.on('reveal', (r) => { n++; if (r.correct !== Q[n - 1].correct) fail('wrong key q' + n); setTimeout(() => host.emit('host:next'), 50); });
+  let hostSawQ = 0;
+  host.on('question', () => hostSawQ++);
+  host.on('reveal', (r) => { n++; if (hostSawQ !== n) fail('host did not receive question ' + n); if (r.correct !== Q[n - 1].correct) fail('wrong key q' + n); setTimeout(() => host.emit('host:next'), 50); });
   host.on('final', (r) => {
     console.log(r.board);
     if (n !== 20 || r.board[0].name !== 'Ace') fail('bad final');

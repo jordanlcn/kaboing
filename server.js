@@ -47,7 +47,7 @@ function startQuestion(game) {
   game.state = 'question';
   game.startedAt = Date.now();
   for (const p of game.players.values()) p.answer = null;
-  io.to(game.pin).emit('question', publicQuestion(game));
+  io.to(game.pin).to(`host:${game.pin}`).emit('question', publicQuestion(game));
   game.timer = setTimeout(() => reveal(game), QUESTION_SECONDS * 1000 + 500);
 }
 
