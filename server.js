@@ -70,6 +70,7 @@ function reveal(game) {
     } else p.streak = 0;
     p.gained = gained;
     p.score += gained;
+    p.history.push({ answered: !!p.answer, correct: !!p.answer && p.answer.choice === q.correct, choice: p.answer ? p.answer.choice : null, gained });
   }
   const board = leaderboard(game);
   const rankOf = new Map(board.map(b => [b.name, b]));
@@ -115,7 +116,11 @@ io.on('connection', (socket) => {
     if (g.qIndex >= QUESTIONS.length - 1) {
       g.state = 'final';
       const board = leaderboard(g);
-      io.to(`host:${g.pin}`).emit('final', { board });
+      const detailed = [...g.players.values()].sort((a, b) => b.score - a.score).map((p, i) => ({
+        rank: i + 1, name: p.name, score: p.score,
+        correct: p.history.filter(h => h.correct).length, history: p.history,
+      }));
+      io.to(`host:${g.pin}`).emit('final', { board, detailed, total: QUESTIONS.length });
       for (const p of g.players.values()) {
         const me = board.find(b => b.name === p.name);
         if (p.socketId) io.to(p.socketId).emit('final', { score: p.score, rank: me.rank, of: board.length });
@@ -135,7 +140,7 @@ io.on('connection', (socket) => {
     if (g.state !== 'lobby') return cb({ error: 'That game has already started.' });
     if ([...g.players.values()].some(p => p.name.toLowerCase() === name.toLowerCase())) return cb({ error: 'Nickname already taken.' });
     const token = crypto.randomBytes(12).toString('hex');
-    g.players.set(token, { name, score: 0, streak: 0, answer: null, gained: 0, socketId: socket.id });
+    g.players.set(token, { name, score: 0, streak: 0, answer: null, gained: 0, history: [], socketId: socket.id });
     socket.join(g.pin);
     socket.data = { role: 'player', pin: g.pin, token };
     io.to(`host:${g.pin}`).emit('lobby', [...g.players.values()].map(p => p.name));

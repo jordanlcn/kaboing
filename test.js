@@ -24,6 +24,8 @@ setTimeout(() => {
   host.on('reveal', (r) => { n++; if (hostSawQ !== n) fail('host did not receive question ' + n); if (r.correct !== Q[n - 1].correct) fail('wrong key q' + n); setTimeout(() => host.emit('host:next'), 50); });
   host.on('final', (r) => {
     console.log(r.board);
+    const d = r.detailed;
+    if (!d || d[0].correct !== 20 || d[0].history.length !== 20 || d[1].correct >= 20) fail('bad detailed results');
     if (n !== 20 || r.board[0].name !== 'Ace') fail('bad final');
     console.log('PASS'); srv.kill(); process.exit(0);
   });

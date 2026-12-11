@@ -63,6 +63,33 @@ socket.on('final', (r) => {
   $('podium').innerHTML = order.map(i => `<div class="p${i + 1}"><span>${i + 1}</span><span>${esc(top[i].name)}</span><span>${top[i].score}</span></div>`).join('');
   $('fboard').innerHTML = r.board.slice(3, 10).map(b =>
     `<div class="row"><span>${b.rank}. ${esc(b.name)}</span><span>${b.score}</span></div>`).join('');
+  results = r;
   show('final');
 });
+
+let results = null;
+// Prefix cells that spreadsheets could treat as formulas, then CSV-quote.
+const cell = (v) => {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+$('download').onclick = () => {
+  if (!results) return;
+  const n = results.total;
+  const head = ['Rank', 'Nickname', 'Total Score', 'Correct', 'Incorrect or Unanswered', 'Accuracy %']
+    .concat(Array.from({ length: n }, (_, i) => `Q${i + 1}`));
+  const rows = results.detailed.map(p => [
+    p.rank, p.name, p.score, p.correct, n - p.correct, Math.round(100 * p.correct / n),
+    ...Array.from({ length: n }, (_, i) => {
+      const h = p.history[i];
+      return !h || !h.answered ? 'No answer' : h.correct ? `Correct (+${h.gained})` : `Incorrect (${'ABCD'[h.choice]})`;
+    }),
+  ]);
+  const csv = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `kaboing-results-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+};
 socket.on('disconnect', () => show('gone'));
